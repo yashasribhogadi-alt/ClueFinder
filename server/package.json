@@ -1,0 +1,24 @@
+{
+  "name": "cluefinder-server",
+  "version": "1.0.0",
+  "description": "Backend API server for ClueFinder AI Lost & Found Detective",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js"
+  },
+  "keywords": [
+    "express",
+    "lost-and-found",
+    "hackathon"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mongoose": "^9.13.4"
+  }
+}
