@@ -1,3 +1,4 @@
+
 import cors from 'cors';
 import dotenv from 'dotenv';
 import express from 'express';
@@ -12,18 +13,29 @@ const PORT = process.env.PORT || 5000;
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
 const NODE_ENV = process.env.NODE_ENV || 'development';
 
-// Middleware: allow requests from our React frontend & parse JSON request bodies
-app.use(
-  cors({
-    origin: CLIENT_URL,
-  })
-);
+app.use(cors({ origin: CLIENT_URL }));
 app.use(express.json());
 
-// API Routes
+// Connect to MongoDB for Vercel requests
+if (process.env.VERCEL === '1') {
+  app.use(async (req, res, next) => {
+    const connected = await connectDB();
+
+    if (!connected) {
+      return res.status(503).json({
+        status: 'error',
+        message: 'Database unavailable',
+      });
+    }
+
+    next();
+  });
+}
+
+// API routes
 app.use('/api/items', itemRoutes);
 
-// Health check route to verify the backend server and database status
+// Health check
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     status: 'ok',
@@ -34,13 +46,17 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Connect to MongoDB, then start listening for incoming HTTP requests
-async function startServer() {
-  await connectDB();
+// Start local server only outside Vercel
+if (process.env.VERCEL !== '1') {
+  async function startServer() {
+    await connectDB();
 
-  app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT} (${NODE_ENV})`);
-  });
+    app.listen(PORT, () => {
+      console.log(`Server running on http://localhost:${PORT} (${NODE_ENV})`);
+    });
+  }
+
+  startServer();
 }
 
-startServer();
+export default app;
